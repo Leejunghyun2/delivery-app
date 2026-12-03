@@ -40,7 +40,9 @@ public class CouponService {
 	public UserCouponResponse issue(Long couponId, Long userId) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-		Coupon coupon = findCoupon(couponId);
+//		Coupon coupon = findCoupon(couponId);
+		Coupon coupon = couponRepository.findByIdForUpdate(couponId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.COUPON_NOT_FOUND));
 
 		if (userCouponRepository.existsByUserIdAndCouponId(userId, couponId)) {
 			throw new BusinessException(ErrorCode.COUPON_ALREADY_ISSUED);
