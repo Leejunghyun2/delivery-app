@@ -48,4 +48,12 @@ public class CouponController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 	
+	@PostMapping("/{couponId}/issue/redis")
+	public ResponseEntity<UserCouponResponse> issueWithRedis(
+			@PathVariable Long couponId,
+			@Valid @RequestBody CouponIssueRequest request) {
+		UserCouponResponse response = couponService.issueWithRedis(couponId, request.userId());
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+	
 }
