@@ -8,6 +8,7 @@ import com.example.deliveryapp.coupon.domain.UserCoupon;
 import com.example.deliveryapp.coupon.dto.CouponCreateRequest;
 import com.example.deliveryapp.coupon.dto.CouponResponse;
 import com.example.deliveryapp.coupon.dto.UserCouponResponse;
+import com.example.deliveryapp.coupon.repository.CouponRedisRepository;
 import com.example.deliveryapp.coupon.repository.CouponRepository;
 import com.example.deliveryapp.coupon.repository.UserCouponRepository;
 import com.example.deliveryapp.global.exception.BusinessException;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class CouponService {
 
 	private final CouponRepository couponRepository;
+	private final CouponRedisRepository couponRedisRepository;
 	private final UserCouponRepository userCouponRepository;
 	private final UserRepository userRepository;
 
@@ -49,6 +51,30 @@ public class CouponService {
 		}
 
 		coupon.issue();
+
+		UserCoupon userCoupon = userCouponRepository.save(
+				UserCoupon.builder()
+						.user(user)
+						.coupon(coupon)
+						.build());
+		return UserCouponResponse.from(userCoupon);
+	}
+	
+	@Transactional
+	public UserCouponResponse issueWithRedis(Long couponId, Long userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+		Coupon coupon = findCoupon(couponId);
+
+		Long added = couponRedisRepository.addIssuedUser(couponId, userId);
+		if (added == null || added == 0) {
+			throw new BusinessException(ErrorCode.COUPON_ALREADY_ISSUED);
+		}
+
+		Long count = couponRedisRepository.increaseCount(couponId);
+		if (count > coupon.getTotalQuantity()) {
+			throw new BusinessException(ErrorCode.COUPON_SOLD_OUT);
+		}
 
 		UserCoupon userCoupon = userCouponRepository.save(
 				UserCoupon.builder()

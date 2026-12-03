@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 import com.example.deliveryapp.coupon.domain.Coupon;
+import com.example.deliveryapp.coupon.repository.CouponRedisRepository;
 import com.example.deliveryapp.coupon.repository.CouponRepository;
 import com.example.deliveryapp.coupon.repository.UserCouponRepository;
 import com.example.deliveryapp.support.TestcontainersConfig;
@@ -37,6 +38,9 @@ public class CouponConcurrencyTest {
 	@Autowired
 	private CouponService couponService;
 
+	@Autowired
+	private CouponRedisRepository couponRedisRepository;
+	
 	@Autowired
 	private CouponRepository couponRepository;
 
@@ -89,6 +93,44 @@ public class CouponConcurrencyTest {
 		assertThat(coupon.getIssuedQuantity()).isEqualTo(COUPON_QUANTITY);
 	}
 	
+	@Test
+	@DisplayName("쿠폰 100장에 200명이 동시에 요청하면 정확히 100명만 발급받아야 한다")
+	void issueWithRedis_concurrently() throws InterruptedException {
+		// given
+		ExecutorService executorService = Executors.newFixedThreadPool(32);
+		CountDownLatch latch = new CountDownLatch(USER_COUNT);
+		AtomicInteger successCount = new AtomicInteger();
+		AtomicInteger failCount = new AtomicInteger();
+		Map<String, Integer> failReasons = new ConcurrentHashMap<>();
+
+		// when
+		for (Long userId : userIds) {
+			executorService.submit(() -> {
+				try {
+					couponService.issueWithRedis(couponId, userId);
+					successCount.incrementAndGet();
+				} catch (Exception e) {
+					failCount.incrementAndGet();
+					failReasons.merge(e.getClass().getSimpleName(), 1, Integer::sum);
+				} finally {
+					latch.countDown();
+				}
+			});
+		}
+		latch.await();
+		executorService.shutdown();
+
+		// then
+		Coupon coupon = couponRepository.findById(couponId).orElseThrow();
+		long issuedCount = userCouponRepository.countByCouponId(couponId);
+
+		System.out.println("===== 성공: " + successCount.get() + ", 실패: " + failCount.get());
+		System.out.println("===== 실패 원인: " + failReasons);
+
+		assertThat(issuedCount).isEqualTo(COUPON_QUANTITY);
+	}
+
+	
 	@BeforeEach
 	void setUp() {
 		Coupon coupon = couponRepository.save(Coupon.builder()
@@ -112,6 +154,7 @@ public class CouponConcurrencyTest {
 
 	@AfterEach
 	void tearDown() {
+		couponRedisRepository.clear(couponId);
 		userCouponRepository.deleteAll();
 		couponRepository.deleteAll();
 		userRepository.deleteAll();
