@@ -57,7 +57,7 @@ erDiagram
 - [x] 테스트 코드 (JUnit5, Mockito, Testcontainers)
 - [x] CI (GitHub Actions)
 - [x] k6 성능 측정 기준값
-- [ ] 선착순 쿠폰 동시성 처리 (DB 락 → Redis)
+- [x] 선착순 쿠폰 동시성 처리 (DB 락 → Redis)
 - [ ] Spring Security + JWT 인증
 - [ ] Docker / Docker Compose
 - [ ] Redis 적용 (캐싱, 랭킹)
