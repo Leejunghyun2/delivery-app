@@ -7,11 +7,20 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import com.example.deliveryapp.global.security.JwtAuthenticationFilter;
+import com.example.deliveryapp.global.security.JwtProvider;
+
+import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
+	private final JwtProvider jwtProvider;
+	
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(csrf -> csrf.disable())
@@ -23,7 +32,9 @@ public class SecurityConfig {
 					.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 					.requestMatchers(HttpMethod.POST, "/api/users", "/api/auth/login").permitAll()
 					.requestMatchers(HttpMethod.GET, "/api/stores/**", "/api/menus/**", "/api/coupons/**").permitAll()
-					.anyRequest().authenticated());
+					.anyRequest().authenticated())
+					.addFilterBefore(new JwtAuthenticationFilter(jwtProvider),
+					UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
 	}
