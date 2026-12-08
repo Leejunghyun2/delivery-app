@@ -26,8 +26,8 @@ public class StoreService {
 	private final UserRepository userRepository;
 
 	@Transactional
-	public StoreResponse create(StoreCreateRequest request) {
-		User owner = userRepository.findById(request.ownerId())
+	public StoreResponse create(Long ownerId, StoreCreateRequest request) {
+		User owner = userRepository.findById(ownerId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
 		if (owner.getRole() != Role.OWNER) {
