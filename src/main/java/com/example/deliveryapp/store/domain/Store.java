@@ -56,7 +56,9 @@ public class Store extends BaseTimeEntity{
 		
 	}
 	
-	
+	public boolean isOwnedBy(Long userId) {
+		return owner.getId().equals(userId);
+	}
 	
 	
 	

@@ -83,7 +83,7 @@ public class MenuControllerTest {
 				.andExpect(jsonPath("$.code").value("INVALID_INPUT_VALUE"))
 				.andExpect(jsonPath("$.errors[0].field").value("price"));
 
-		verify(menuService, never()).create(any(), any());
+		verify(menuService, never()).create(any(), any(), any());
 	}
 	
 }

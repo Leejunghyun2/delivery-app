@@ -25,7 +25,7 @@ public enum ErrorCode {
     //가게
 	STORE_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 가게입니다."),
     NOT_STORE_OWNER(HttpStatus.FORBIDDEN, "가게를 등록할 권한이 없습니다."),
-	
+    FORBIDDEN_STORE_ACCESS(HttpStatus.FORBIDDEN, "본인 가게만 관리할 수 있습니다."),
     
     //메뉴
     MENU_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 메뉴입니다."),

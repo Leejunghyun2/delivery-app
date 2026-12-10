@@ -26,11 +26,11 @@ public class MenuService {
 	private final StoreRepository storeRepository;
 
 	@Transactional
-	public MenuResponse create(Long storeId, MenuCreateRequest request) {
+	public MenuResponse create(Long ownerId, Long storeId, MenuCreateRequest request) {
 		Store store = findStore(storeId);
+		validateOwner(store, ownerId);
 		MenuItem menuItem = menuItemRepository.save(request.toEntity(store));
 		return MenuResponse.from(menuItem);
-
 	}
 
 	public List<MenuResponse> findByStore(Long storeId) {
@@ -43,20 +43,21 @@ public class MenuService {
 	}
 
 	@Transactional
-	public MenuResponse update(Long menuId, MenuUpdateRequest request) {
-		MenuItem menuItem = findMenu(menuId);
+	public MenuResponse update(Long ownerId, Long menuId, MenuUpdateRequest request) {
+		MenuItem menuItem = findMyMenu(ownerId, menuId);
 		menuItem.update(request.name(), request.description(), request.price());
 		return MenuResponse.from(menuItem);
 	}
 
 	@Transactional
-	public void soldOut(Long menuId) {
-		findMenu(menuId).soldOut();
+	public void soldOut(Long ownerId, Long menuId) {
+		findMyMenu(ownerId, menuId).soldOut();
 	}
 
+
 	@Transactional
-	public void resumeSale(Long menuId) {
-		findMenu(menuId).resumeSale();
+	public void resumeSale(Long ownerId, Long menuId) {
+		findMyMenu(ownerId, menuId).resumeSale();
 	}
 
 	private Store findStore(Long storeId) {
@@ -65,6 +66,18 @@ public class MenuService {
 
 	private MenuItem findMenu(Long menuId) {
 		return menuItemRepository.findById(menuId).orElseThrow(() -> new BusinessException(ErrorCode.MENU_NOT_FOUND));
+	}
+	
+	private MenuItem findMyMenu(Long ownerId, Long menuId) {
+		MenuItem menuItem = findMenu(menuId);
+		validateOwner(menuItem.getStore(), ownerId);
+		return menuItem;
+	}
+
+	private void validateOwner(Store store, Long ownerId) {
+		if (!store.isOwnedBy(ownerId)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN_STORE_ACCESS);
+		}
 	}
 
 }
