@@ -1,31 +1,41 @@
 package com.example.deliveryapp.menu.controller;
 
-import static org.mockito.BDDMockito.given;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.example.deliveryapp.global.config.SecurityConfig;
 import com.example.deliveryapp.global.exception.BusinessException;
 import com.example.deliveryapp.global.exception.ErrorCode;
+import com.example.deliveryapp.global.security.JwtProvider;
+import com.example.deliveryapp.global.security.SecurityErrorHandler;
 import com.example.deliveryapp.menu.domain.MenuStatus;
 import com.example.deliveryapp.menu.dto.MenuResponse;
 import com.example.deliveryapp.menu.service.MenuService;
 
 @WebMvcTest(MenuController.class)
+@Import({SecurityConfig.class, SecurityErrorHandler.class})
 public class MenuControllerTest {
 
 	@Autowired
@@ -33,6 +43,9 @@ public class MenuControllerTest {
 	
 	@MockitoBean
 	private MenuService menuService;
+	
+	@MockitoBean
+	private JwtProvider jwtProvider;
 	
 	@Test
 	@DisplayName("메뉴 단건 조회에 성공하면 200과 메뉴 정보를 응답한다")
@@ -77,6 +90,7 @@ public class MenuControllerTest {
 
 		// when & then
 		mockMvc.perform(post("/api/stores/1/menus")
+						.with(authentication(ownerAuth()))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(requestJson))
 				.andExpect(status().isBadRequest())
@@ -84,6 +98,57 @@ public class MenuControllerTest {
 				.andExpect(jsonPath("$.errors[0].field").value("price"));
 
 		verify(menuService, never()).create(any(), any(), any());
+	}
+	
+	@Test
+	@DisplayName("로그인하지 않고 메뉴를 등록하면 401과 UNAUTHORIZED를 응답한다")
+	void createMenu_unauthorized() throws Exception {
+		String requestJson = """
+				{
+				  "name": "후라이드",
+				  "description": "바삭바삭",
+				  "price": 18000
+				}
+				""";
+
+		mockMvc.perform(post("/api/stores/1/menus")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(requestJson))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+		verify(menuService, never()).create(any(), any(), any());
+	}
+
+	@Test
+	@DisplayName("손님이 메뉴를 등록하면 403과 ACCESS_DENIED를 응답한다")
+	void createMenu_customerForbidden() throws Exception {
+		String requestJson = """
+				{
+				  "name": "후라이드",
+				  "description": "바삭바삭",
+				  "price": 18000
+				}
+				""";
+
+		mockMvc.perform(post("/api/stores/1/menus")
+						.with(authentication(customerAuth()))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(requestJson))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+
+		verify(menuService, never()).create(any(), any(), any());
+	}
+	
+	private Authentication ownerAuth() {
+		return new UsernamePasswordAuthenticationToken(
+				1L, null, List.of(new SimpleGrantedAuthority("ROLE_OWNER")));
+	}
+
+	private Authentication customerAuth() {
+		return new UsernamePasswordAuthenticationToken(
+				1L, null, List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
 	}
 	
 }
