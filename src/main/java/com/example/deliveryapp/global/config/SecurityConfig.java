@@ -11,6 +11,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.example.deliveryapp.global.security.JwtAuthenticationFilter;
 import com.example.deliveryapp.global.security.JwtProvider;
+import com.example.deliveryapp.global.security.SecurityErrorHandler;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
 	private final JwtProvider jwtProvider;
+	private final SecurityErrorHandler securityErrorHandler;
 	
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -28,6 +30,9 @@ public class SecurityConfig {
 			.httpBasic(basic -> basic.disable())
 			.sessionManagement(session -> session
 					.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.exceptionHandling(exception -> exception
+					.authenticationEntryPoint(securityErrorHandler)
+					.accessDeniedHandler(securityErrorHandler))
 			.authorizeHttpRequests(auth -> auth
 					.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 					.requestMatchers(HttpMethod.POST, "/api/users", "/api/auth/login").permitAll()

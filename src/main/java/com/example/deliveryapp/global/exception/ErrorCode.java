@@ -36,7 +36,9 @@ public enum ErrorCode {
 	COUPON_ALREADY_ISSUED(HttpStatus.CONFLICT, "이미 발급받은 쿠폰입니다."),
 	
 	//SpringSecurity
-	INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다.");
+	INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."),
+	UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+	ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다.");
 	
 	private final HttpStatus status;
     private final String message;
