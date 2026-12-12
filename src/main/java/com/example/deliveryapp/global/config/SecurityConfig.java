@@ -35,7 +35,7 @@ public class SecurityConfig {
 					.accessDeniedHandler(securityErrorHandler))
 			.authorizeHttpRequests(auth -> auth
 					.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-					.requestMatchers(HttpMethod.POST, "/api/users", "/api/auth/login").permitAll()
+					.requestMatchers(HttpMethod.POST, "/api/users", "/api/auth/login", "/api/auth/refresh").permitAll()
 					.requestMatchers(HttpMethod.GET, "/api/stores/**", "/api/menus/**", "/api/coupons/**").permitAll()
 					.requestMatchers(HttpMethod.POST, "/api/stores", "/api/stores/*/menus").hasRole("OWNER")
 					.requestMatchers(HttpMethod.PUT, "/api/menus/**").hasRole("OWNER")
