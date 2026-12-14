@@ -51,3 +51,12 @@ Controller 테스트를 처음 돌렸는데 컨텍스트 로딩에서 실패했�
 `@DataJpaTest`가 개발용 MySQL에 붙어서 돌아가고 있었다. CI 서버에는 이 DB가 없어서 그대로는 실패한다.
 Testcontainers로 테스트할 때만 `mysql:8.4` 컨테이너를 띄우도록 바꿨다. `@ServiceConnection`이 접속 정보를 자동으로 연결해 준다.
 반복되는 설정은 `@RepositoryTest` 메타 어노테이션으로 묶었다. 개발 DB를 꺼 둔 상태에서도 전체 테스트가 통과하는 걸 확인했다.
+
+## 8. Security를 붙였는데 Controller 테스트가 그대로 통과
+
+Security와 JWT를 적용한 뒤 `MenuControllerTest`를 돌렸는데 3개 모두 통과했다.
+토큰 없이 메뉴 등록을 요청하는 테스트가 401이 아니라 400으로 끝나고 있었다. 테스트 안에서는 Security가 아예 동작하지 않았던 것.
+Boot 4부터 테스트 설정이 기술별 모듈로 나뉘었는데 `spring-security-test`만 넣고 `spring-boot-starter-security-test`는 빠져 있었다.
+스타터로 바꾸니 테스트가 실패했고 `@Import`로 `SecurityConfig`를 넣고 `JwtProvider`는 `@MockitoBean`으로 대신했다.
+로그인 사용자는 `.with(authentication(...))`로 필터와 같은 형태(principal = userId)로 넣었다. 401, 403 테스트도 추가.
+초록이라고 다 믿으면 안 되고 실패해야 할 상황에서 실패하는지도 봐야 한다.

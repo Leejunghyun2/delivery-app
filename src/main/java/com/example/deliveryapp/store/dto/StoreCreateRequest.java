@@ -4,16 +4,12 @@ import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.user.domain.User;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record StoreCreateRequest(
 		
-	@NotNull(message = "사장님 ID는 필수입니다.")
-	Long ownerId,
-	
 	@NotBlank(message = "가게 이름은 필수입니다.")
 	@Size(max = 100, message = "가게 이름은 100자 이하여야 합니다.")
 	String name,
