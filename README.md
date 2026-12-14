@@ -58,7 +58,7 @@ erDiagram
 - [x] CI (GitHub Actions)
 - [x] k6 성능 측정 기준값
 - [x] 선착순 쿠폰 동시성 처리 (DB 락 → Redis)
-- [ ] Spring Security + JWT 인증
+- [x] Spring Security + JWT 인증
 - [ ] Docker / Docker Compose
 - [ ] Redis 적용 (캐싱, 랭킹)
 - [ ] Kafka 적용 (주문 이벤트 처리)
