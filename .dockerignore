@@ -1,0 +1,11 @@
+.git
+.gradle
+build
+bin
+.settings
+.classpath
+.project
+.env
+k6
+docs
+src/main/resources/application-local.yml
