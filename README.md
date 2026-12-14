@@ -12,7 +12,20 @@ Spring Boot 기반 미니 배달앱 프로젝트입니다. 레거시 스택(Spri
 - Redis (예정) - 캐싱, 랭킹, 선착순 쿠폰
 - Kafka (예정) - 주문 이벤트 처리 (주문 -> 결제 -> 알림)
 - Elasticsearch (예정) - 가게/메뉴 검색
-- Docker, GitHub Actions (예정) - CI/CD
+- Docker, Docker Compose - 앱·MySQL·Redis 컨테이너 실행
+- GitHub Actions - CI (CD 예정)
+
+## 실행 방법
+
+`.env.example`을 복사해 `.env`를 만들고 값을 채운다. `JWT_SECRET`은 32바이트 이상.
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Swagger는 운영 기준으로 기본 꺼짐. `docker-compose.yml`의 `SWAGGER_ENABLED: "true"`일 때만 열린다.
+이미지는 멀티 스테이지 빌드로 만든다. 단일 스테이지 대비 530MB → 179MB(압축 기준)로 줄었다.
 
 ## API 문서
 
@@ -59,7 +72,7 @@ erDiagram
 - [x] k6 성능 측정 기준값
 - [x] 선착순 쿠폰 동시성 처리 (DB 락 → Redis)
 - [x] Spring Security + JWT 인증
-- [ ] Docker / Docker Compose
+- [x] Docker / Docker Compose
 - [ ] Redis 적용 (캐싱, 랭킹)
 - [ ] Kafka 적용 (주문 이벤트 처리)
 - [ ] Elasticsearch 적용 (검색)
