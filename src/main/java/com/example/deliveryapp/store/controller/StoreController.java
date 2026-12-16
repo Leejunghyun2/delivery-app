@@ -8,6 +8,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.deliveryapp.global.response.PageResponse;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
 import com.example.deliveryapp.store.dto.StoreResponse;
+import com.example.deliveryapp.store.dto.StoreSearchCond;
 import com.example.deliveryapp.store.service.StoreService;
 
 import jakarta.validation.Valid;
@@ -45,6 +47,13 @@ public class StoreController {
 	public ResponseEntity<PageResponse<StoreResponse>> getStores(
 		@PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 		return ResponseEntity.ok(storeService.findAll(pageable));
+	}
+	
+	@GetMapping("/search")
+	public ResponseEntity<PageResponse<StoreResponse>> search(
+			@ModelAttribute StoreSearchCond cond,
+			@PageableDefault(size = 20) Pageable pageable) {
+		return ResponseEntity.ok(storeService.search(cond, pageable));
 	}
 
 }

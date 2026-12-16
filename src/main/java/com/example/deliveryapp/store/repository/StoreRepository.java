@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.example.deliveryapp.store.domain.Store;
 
-public interface StoreRepository extends JpaRepository<Store, Long>{
+public interface StoreRepository extends JpaRepository<Store, Long>, StoreRepositoryCustom {
 	
 	@Query("select s from Store s join fetch s.owner")
 	List<Store> findAllWithOwner();

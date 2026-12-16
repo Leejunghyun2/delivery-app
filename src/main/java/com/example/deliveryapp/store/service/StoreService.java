@@ -13,6 +13,7 @@ import com.example.deliveryapp.global.response.PageResponse;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
 import com.example.deliveryapp.store.dto.StoreResponse;
+import com.example.deliveryapp.store.dto.StoreSearchCond;
 import com.example.deliveryapp.store.repository.StoreRepository;
 import com.example.deliveryapp.user.domain.Role;
 import com.example.deliveryapp.user.domain.User;
@@ -50,6 +51,10 @@ public class StoreService {
 		Page<StoreResponse> page = storeRepository.findPageWithOwner(pageable)
 				.map(StoreResponse::from);
 		return PageResponse.from(page);
+	}
+	
+	public PageResponse<StoreResponse> search(StoreSearchCond cond, Pageable pageable) {
+		return PageResponse.from(storeRepository.search(cond, pageable).map(StoreResponse::from));
 	}
 
 }

@@ -1,0 +1,13 @@
+package com.example.deliveryapp.store.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import com.example.deliveryapp.store.domain.Store;
+import com.example.deliveryapp.store.dto.StoreSearchCond;
+
+public interface StoreRepositoryCustom {
+
+	Page<Store> search(StoreSearchCond cond, Pageable pageable);
+	
+}
