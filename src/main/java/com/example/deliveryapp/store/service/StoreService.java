@@ -2,11 +2,14 @@ package com.example.deliveryapp.store.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.deliveryapp.global.exception.BusinessException;
 import com.example.deliveryapp.global.exception.ErrorCode;
+import com.example.deliveryapp.global.response.PageResponse;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
 import com.example.deliveryapp.store.dto.StoreResponse;
@@ -43,8 +46,10 @@ public class StoreService {
 		return StoreResponse.from(store);
 	}
 
-	public List<StoreResponse> findAll() {
-		return storeRepository.findAllWithOwner().stream().map(StoreResponse::from).toList();
+	public PageResponse<StoreResponse> findAll(Pageable pageable) {
+		Page<StoreResponse> page = storeRepository.findPageWithOwner(pageable)
+				.map(StoreResponse::from);
+		return PageResponse.from(page);
 	}
 
 }
