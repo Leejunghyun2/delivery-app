@@ -1,7 +1,5 @@
 package com.example.deliveryapp.store.service;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,6 +10,7 @@ import com.example.deliveryapp.global.exception.ErrorCode;
 import com.example.deliveryapp.global.response.PageResponse;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
+import com.example.deliveryapp.store.dto.StoreListItem;
 import com.example.deliveryapp.store.dto.StoreResponse;
 import com.example.deliveryapp.store.dto.StoreSearchCond;
 import com.example.deliveryapp.store.repository.StoreRepository;
@@ -28,7 +27,12 @@ public class StoreService {
 
 	private final StoreRepository storeRepository;
 	private final UserRepository userRepository;
-
+	
+	
+	public PageResponse<StoreListItem> searchList(StoreSearchCond cond, Pageable pageable) {
+		return PageResponse.from(storeRepository.searchList(cond, pageable));
+	}
+	
 	@Transactional
 	public StoreResponse create(Long ownerId, StoreCreateRequest request) {
 		User owner = userRepository.findById(ownerId)
