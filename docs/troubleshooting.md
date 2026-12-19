@@ -60,3 +60,15 @@ Boot 4부터 테스트 설정이 기술별 모듈로 나뉘었는데 `spring-sec
 스타터로 바꾸니 테스트가 실패했고 `@Import`로 `SecurityConfig`를 넣고 `JwtProvider`는 `@MockitoBean`으로 대신했다.
 로그인 사용자는 `.with(authentication(...))`로 필터와 같은 형태(principal = userId)로 넣었다. 401, 403 테스트도 추가.
 초록이라고 다 믿으면 안 되고 실패해야 할 상황에서 실패하는지도 봐야 한다.
+
+
+## 9. STS에서 QueryDSL Q클래스를 못 찾음
+
+`./gradlew compileJava`로는 `QStore`, `QUser`가 생기는데 STS에서는 `QUser cannot be resolved`가 계속 떴다.
+STS는 자체 컴파일러를 쓰고 Q클래스를 `.apt_generated`에서 찾는데 그 폴더가 비어 있었다.
+Gradle이 Q클래스를 `src/main/generated`에 만들도록 바꾸고 그 폴더를 소스 폴더로 등록해서 해결. `.gitignore`에도 추가.
+
+## 10. 더미 데이터의 한글이 빈칸으로 저장됨
+
+Git Bash에서 `winpty`로 접속한 mysql에 SQL을 붙여넣었더니 한글 부분만 사라졌다. `--default-character-set=utf8mb4`를 줘도 같았음.
+터미널 입력 단계에서 깨진 것이라 영어로 다시 넣었다. 한글이 들어가는 SQL은 .sql 파일로 실행하거나 DB 툴을 쓰는 게 안전하다.

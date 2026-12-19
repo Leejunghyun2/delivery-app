@@ -73,6 +73,7 @@ erDiagram
 - [x] 선착순 쿠폰 동시성 처리 (DB 락 → Redis)
 - [x] Spring Security + JWT 인증
 - [x] Docker / Docker Compose
+- [x] 페이징·쿼리 튜닝 (인덱스, QueryDSL, DTO 조회, no-offset)
 - [ ] Redis 적용 (캐싱, 랭킹)
 - [ ] Kafka 적용 (주문 이벤트 처리)
 - [ ] Elasticsearch 적용 (검색)
