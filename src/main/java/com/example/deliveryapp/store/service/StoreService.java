@@ -1,5 +1,7 @@
 package com.example.deliveryapp.store.service;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.deliveryapp.global.exception.BusinessException;
 import com.example.deliveryapp.global.exception.ErrorCode;
 import com.example.deliveryapp.global.response.PageResponse;
+import com.example.deliveryapp.global.response.ScrollResponse;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
 import com.example.deliveryapp.store.dto.StoreListItem;
@@ -31,6 +34,17 @@ public class StoreService {
 	
 	public PageResponse<StoreListItem> searchList(StoreSearchCond cond, Pageable pageable) {
 		return PageResponse.from(storeRepository.searchList(cond, pageable));
+	}
+	
+	public ScrollResponse<StoreListItem> scroll(StoreSearchCond cond, Long lastId, int size) {
+		int pageSize = Math.min(size, 100);
+		List<StoreListItem> rows = storeRepository.scroll(cond, lastId, pageSize);
+
+		boolean hasNext = rows.size() > pageSize;
+		List<StoreListItem> content = hasNext ? rows.subList(0, pageSize) : rows;
+		Long nextCursor = content.isEmpty() ? null : content.get(content.size() - 1).id();
+
+		return new ScrollResponse<>(content, hasNext, nextCursor);
 	}
 	
 	@Transactional

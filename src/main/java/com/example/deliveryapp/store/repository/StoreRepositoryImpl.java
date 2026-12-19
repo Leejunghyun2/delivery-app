@@ -83,6 +83,33 @@ public class StoreRepositoryImpl implements StoreRepositoryCustom{
 
 		return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
 	}
+	
+	@Override
+	public List<StoreListItem> scroll(StoreSearchCond cond, Long lastId, int size) {
+		return queryFactory
+				.select(Projections.constructor(StoreListItem.class,
+						store.id,
+						store.name,
+						user.name,
+						store.minOrderPrice,
+						store.deliveryFee,
+						store.status,
+						store.createdAt))
+				.from(store)
+				.join(store.owner, user)
+				.where(
+						idLt(lastId),
+						nameContains(cond.name()),
+						statusEq(cond.status()),
+						minOrderPriceLoe(cond.maxMinOrderPrice()))
+				.orderBy(store.id.desc())
+				.limit(size + 1)
+				.fetch();
+	}
+
+	private BooleanExpression idLt(Long lastId) {
+		return lastId != null ? store.id.lt(lastId) : null;
+	}
 
 	private BooleanExpression nameContains(String name) {
 		return StringUtils.hasText(name) ? store.name.contains(name) : null;

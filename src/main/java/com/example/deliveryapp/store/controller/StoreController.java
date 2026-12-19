@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.deliveryapp.global.response.PageResponse;
+import com.example.deliveryapp.global.response.ScrollResponse;
 import com.example.deliveryapp.store.dto.StoreCreateRequest;
 import com.example.deliveryapp.store.dto.StoreListItem;
 import com.example.deliveryapp.store.dto.StoreResponse;
@@ -64,4 +66,12 @@ public class StoreController {
 		return ResponseEntity.ok(storeService.search(cond, pageable));
 	}
 
+	@GetMapping("/scroll")
+	public ResponseEntity<ScrollResponse<StoreListItem>> scroll(
+			@ModelAttribute StoreSearchCond cond,
+			@RequestParam(required = false) Long lastId,
+			@RequestParam(defaultValue = "20") int size) {
+		return ResponseEntity.ok(storeService.scroll(cond, lastId, size));
+	}
+	
 }
