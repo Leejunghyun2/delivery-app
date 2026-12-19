@@ -10,12 +10,13 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 
 import com.example.deliveryapp.global.config.JpaAuditingConfig;
+import com.example.deliveryapp.global.config.QuerydslConfig;
 
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({JpaAuditingConfig.class, TestcontainersConfig.class})
+@Import({JpaAuditingConfig.class, TestcontainersConfig.class, QuerydslConfig.class})
 public @interface RepositoryTest {
 
 }
