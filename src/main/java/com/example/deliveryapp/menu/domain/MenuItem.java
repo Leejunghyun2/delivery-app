@@ -60,5 +60,9 @@ public class MenuItem extends BaseTimeEntity{
     public void resumeSale() {
     	this.status = MenuStatus.ON_SALE;
     }
+    
+    public boolean isSoldOut() {
+    	return status == MenuStatus.SOLD_OUT;
+    }
 	
 }

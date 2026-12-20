@@ -62,7 +62,9 @@ public class Store extends BaseTimeEntity{
 		return owner.getId().equals(userId);
 	}
 	
-	
+	public boolean isOpen() {
+		return status == StoreStatus.OPEN;
+	}
 	
 	
 }

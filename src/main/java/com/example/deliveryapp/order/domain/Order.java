@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.deliveryapp.global.entity.BaseTimeEntity;
+import com.example.deliveryapp.global.exception.BusinessException;
+import com.example.deliveryapp.global.exception.ErrorCode;
+import com.example.deliveryapp.menu.domain.MenuItem;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.user.domain.User;
 
@@ -57,13 +60,23 @@ public class Order extends BaseTimeEntity{
 	private List<OrderItem> orderItems = new ArrayList<>();
 
 	public Order(User user, Store store) {
+		if (!store.isOpen()) {
+			throw new BusinessException(ErrorCode.STORE_CLOSED);
+		}
 		this.user = user;
 		this.store = store;
 		this.deliveryFee = store.getDeliveryFee();
 		this.status = OrderStatus.ORDERED;
 	}
 
-	public void addItem(OrderItem item) {
+	public void addItem(MenuItem menuItem, int quantity) {
+		if (!menuItem.getStore().getId().equals(store.getId())) {
+			throw new BusinessException(ErrorCode.MENU_NOT_IN_STORE);
+		}
+		if (menuItem.isSoldOut()) {
+			throw new BusinessException(ErrorCode.MENU_SOLD_OUT);
+		}
+		OrderItem item = OrderItem.of(menuItem, quantity);
 		orderItems.add(item);
 		item.assignOrder(this);
 		this.itemsPrice += item.getItemTotalPrice();
@@ -71,6 +84,12 @@ public class Order extends BaseTimeEntity{
 
 	public int getTotalPrice() {
 		return itemsPrice + deliveryFee;
+	}
+	
+	public void validateMinOrderPrice() {
+		if (itemsPrice < store.getMinOrderPrice()) {
+			throw new BusinessException(ErrorCode.BELOW_MIN_ORDER_PRICE);
+		}
 	}
 	
 }
