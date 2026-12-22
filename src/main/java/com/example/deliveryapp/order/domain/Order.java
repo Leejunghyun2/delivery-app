@@ -81,6 +81,10 @@ public class Order extends BaseTimeEntity{
 		item.assignOrder(this);
 		this.itemsPrice += item.getItemTotalPrice();
 	}
+	
+	public boolean isOrderedBy(Long userId) {
+		return user.getId().equals(userId);
+	}
 
 	public int getTotalPrice() {
 		return itemsPrice + deliveryFee;

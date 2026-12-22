@@ -5,11 +5,13 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.deliveryapp.global.exception.BusinessException;
 import com.example.deliveryapp.global.exception.ErrorCode;
+import com.example.deliveryapp.global.response.PageResponse;
 import com.example.deliveryapp.menu.domain.MenuItem;
 import com.example.deliveryapp.menu.repository.MenuItemRepository;
 import com.example.deliveryapp.order.domain.Order;
@@ -59,5 +61,18 @@ public class OrderService {
 
 		orderRepository.save(order);
 		return OrderResponse.from(order);
+	}
+	
+	public OrderResponse findMyOrder(Long userId, Long orderId) {
+		Order order = orderRepository.findById(orderId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+		if (!order.isOrderedBy(userId)) {
+			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
+		}
+		return OrderResponse.from(order);
+	}
+
+	public PageResponse<OrderResponse> findMyOrders(Long userId, Pageable pageable) {
+		return PageResponse.from(orderRepository.findByUserId(userId, pageable).map(OrderResponse::from));
 	}
 }
