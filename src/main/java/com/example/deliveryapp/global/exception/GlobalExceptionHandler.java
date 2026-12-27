@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -69,5 +70,12 @@ public class GlobalExceptionHandler {
 		log.error("Unexpected exception", e);
 		ErrorCode errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
 		return ResponseEntity.status(errorCode.getStatus()).body(ErrorResponse.of(errorCode));
+	}
+	
+	// 필수 헤더 없는경우
+	@ExceptionHandler(MissingRequestHeaderException.class)
+	public ResponseEntity<ErrorResponse> handleMissingHeaderException(MissingRequestHeaderException e) {
+		log.warn("Missing header: {}", e.getHeaderName());
+		return toResponse(ErrorCode.INVALID_INPUT_VALUE);
 	}
 }
