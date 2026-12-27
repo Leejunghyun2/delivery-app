@@ -64,12 +64,23 @@ public class OrderService {
 	}
 	
 	public OrderResponse findMyOrder(Long userId, Long orderId) {
+		return OrderResponse.from(getMyOrder(userId, orderId));
+	}
+
+	@Transactional
+	public OrderResponse cancel(Long userId, Long orderId) {
+		Order order = getMyOrder(userId, orderId);
+		order.cancel();
+		return OrderResponse.from(order);
+	}
+
+	private Order getMyOrder(Long userId, Long orderId) {
 		Order order = orderRepository.findById(orderId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 		if (!order.isOrderedBy(userId)) {
 			throw new BusinessException(ErrorCode.ORDER_NOT_FOUND);
 		}
-		return OrderResponse.from(order);
+		return order;
 	}
 
 	public PageResponse<OrderResponse> findMyOrders(Long userId, Pageable pageable) {

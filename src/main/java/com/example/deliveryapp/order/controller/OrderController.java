@@ -50,4 +50,11 @@ public class OrderController {
 			@PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 		return ResponseEntity.ok(orderService.findMyOrders(userId, pageable));
 	}
+	
+	@PostMapping("/{orderId}/cancel")
+	public ResponseEntity<OrderResponse> cancel(
+			@AuthenticationPrincipal Long userId,
+			@PathVariable Long orderId) {
+		return ResponseEntity.ok(orderService.cancel(userId, orderId));
+	}
 }

@@ -96,4 +96,11 @@ public class Order extends BaseTimeEntity{
 		}
 	}
 	
+	public void cancel() {
+		if (status != OrderStatus.ORDERED) {
+			throw new BusinessException(ErrorCode.ORDER_CANNOT_CANCEL);
+		}
+		this.status = OrderStatus.CANCELED;
+	}
+	
 }

@@ -47,7 +47,8 @@ public enum ErrorCode {
 	STORE_CLOSED(HttpStatus.CONFLICT, "영업 중인 가게가 아닙니다."),
 	MENU_NOT_IN_STORE(HttpStatus.BAD_REQUEST, "해당 가게의 메뉴가 아닙니다."),
 	MENU_SOLD_OUT(HttpStatus.CONFLICT, "품절된 메뉴가 포함되어 있습니다."),
-	BELOW_MIN_ORDER_PRICE(HttpStatus.BAD_REQUEST, "최소 주문 금액보다 적습니다.");
+	BELOW_MIN_ORDER_PRICE(HttpStatus.BAD_REQUEST, "최소 주문 금액보다 적습니다."),
+	ORDER_CANNOT_CANCEL(HttpStatus.CONFLICT, "접수 상태의 주문만 취소할 수 있습니다.");
 	
 	
 	private final HttpStatus status;
