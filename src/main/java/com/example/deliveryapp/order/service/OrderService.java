@@ -2,9 +2,11 @@ package com.example.deliveryapp.order.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +39,11 @@ public class OrderService {
 	private final MenuItemRepository menuItemRepository;
 
 	@Transactional
-	public OrderResponse create(Long userId, OrderCreateRequest request) {
+	public OrderResponse create(Long userId, String idempotencyKey, OrderCreateRequest request) {
+		Optional<Order> existing = orderRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
+		if (existing.isPresent()) {
+			return OrderResponse.from(existing.get());
+		}
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 		Store store = storeRepository.findById(request.storeId())
@@ -53,13 +59,17 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.MENU_NOT_FOUND);
 		}
 
-		Order order = new Order(user, store);
+		Order order = new Order(user, store, idempotencyKey);
 		for (OrderItemRequest item : request.items()) {
 			order.addItem(menus.get(item.menuId()), item.quantity());
 		}
 		order.validateMinOrderPrice();
 
-		orderRepository.save(order);
+		try {
+			orderRepository.save(order);
+		} catch (DataIntegrityViolationException e) {
+			throw new BusinessException(ErrorCode.DUPLICATE_ORDER_REQUEST);
+		}
 		return OrderResponse.from(order);
 	}
 	

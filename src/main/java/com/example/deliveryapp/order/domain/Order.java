@@ -23,13 +23,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table(name = "orders")
+@Table(name = "orders", uniqueConstraints = @UniqueConstraint(
+		name = "uk_orders_user_idempotency", columnNames = { "user_id", "idempotency_key" }))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Order extends BaseTimeEntity{
@@ -58,13 +61,17 @@ public class Order extends BaseTimeEntity{
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<OrderItem> orderItems = new ArrayList<>();
-
-	public Order(User user, Store store) {
+	
+	@Column(name = "idempotency_key", length = 36)
+	private String idempotencyKey;
+	
+	public Order(User user, Store store, String idempotencyKey) {
 		if (!store.isOpen()) {
 			throw new BusinessException(ErrorCode.STORE_CLOSED);
 		}
 		this.user = user;
 		this.store = store;
+		this.idempotencyKey = idempotencyKey;
 		this.deliveryFee = store.getDeliveryFee();
 		this.status = OrderStatus.ORDERED;
 	}
