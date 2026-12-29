@@ -20,6 +20,7 @@ import com.example.deliveryapp.order.domain.Order;
 import com.example.deliveryapp.order.dto.OrderCreateRequest;
 import com.example.deliveryapp.order.dto.OrderCreateRequest.OrderItemRequest;
 import com.example.deliveryapp.order.dto.OrderResponse;
+import com.example.deliveryapp.order.dto.OrderStatusUpdateRequest;
 import com.example.deliveryapp.order.repository.OrderRepository;
 import com.example.deliveryapp.store.domain.Store;
 import com.example.deliveryapp.store.repository.StoreRepository;
@@ -81,6 +82,17 @@ public class OrderService {
 	public OrderResponse cancel(Long userId, Long orderId) {
 		Order order = getMyOrder(userId, orderId);
 		order.cancel();
+		return OrderResponse.from(order);
+	}
+	
+	@Transactional
+	public OrderResponse changeStatus(Long ownerId, Long orderId, OrderStatusUpdateRequest request) {
+		Order order = orderRepository.findById(orderId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+		if (!order.getStore().isOwnedBy(ownerId)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN_STORE_ACCESS);
+		}
+		order.changeStatusByStore(request.status());
 		return OrderResponse.from(order);
 	}
 

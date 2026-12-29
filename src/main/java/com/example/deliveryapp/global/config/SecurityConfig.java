@@ -42,6 +42,7 @@ public class SecurityConfig {
 					.requestMatchers(HttpMethod.POST, "/api/stores", "/api/stores/*/menus").hasRole("OWNER")
 					.requestMatchers(HttpMethod.PUT, "/api/menus/**").hasRole("OWNER")
 					.requestMatchers(HttpMethod.PATCH, "/api/menus/**").hasRole("OWNER")
+					.requestMatchers(HttpMethod.PATCH, "/api/orders/*/status").hasRole("OWNER")
 					.anyRequest().authenticated())
 					.addFilterBefore(new JwtAuthenticationFilter(jwtProvider),
 					UsernamePasswordAuthenticationFilter.class);

@@ -24,6 +24,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -64,6 +65,10 @@ public class Order extends BaseTimeEntity{
 	
 	@Column(name = "idempotency_key", length = 36)
 	private String idempotencyKey;
+	
+	@Version
+	@Column(nullable = false)
+	private long version;
 	
 	public Order(User user, Store store, String idempotencyKey) {
 		if (!store.isOpen()) {
@@ -108,6 +113,13 @@ public class Order extends BaseTimeEntity{
 			throw new BusinessException(ErrorCode.ORDER_CANNOT_CANCEL);
 		}
 		this.status = OrderStatus.CANCELED;
+	}
+	
+	public void changeStatusByStore(OrderStatus next) {
+		if (next == OrderStatus.CANCELED || !status.canChangeTo(next)) {
+			throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
+		}
+		this.status = next;
 	}
 	
 }

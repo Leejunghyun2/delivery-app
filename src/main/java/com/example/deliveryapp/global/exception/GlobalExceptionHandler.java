@@ -1,5 +1,6 @@
 package com.example.deliveryapp.global.exception;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -78,4 +79,12 @@ public class GlobalExceptionHandler {
 		log.warn("Missing header: {}", e.getHeaderName());
 		return toResponse(ErrorCode.INVALID_INPUT_VALUE);
 	}
+	
+	// 다른 요청이 먼저 수정한 경우 (@Version 충돌)
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	public ResponseEntity<ErrorResponse> handleOptimisticLockException(OptimisticLockingFailureException e) {
+		log.warn("Optimistic lock: {}", e.getMessage());
+		return toResponse(ErrorCode.ORDER_ALREADY_CHANGED);
+	}
+	
 }
