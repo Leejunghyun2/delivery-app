@@ -49,7 +49,8 @@ public enum ErrorCode {
 	MENU_SOLD_OUT(HttpStatus.CONFLICT, "품절된 메뉴가 포함되어 있습니다."),
 	BELOW_MIN_ORDER_PRICE(HttpStatus.BAD_REQUEST, "최소 주문 금액보다 적습니다."),
 	ORDER_CANNOT_CANCEL(HttpStatus.CONFLICT, "접수 상태의 주문만 취소할 수 있습니다."),
-	DUPLICATE_ORDER_REQUEST(HttpStatus.CONFLICT, "이미 처리 중인 주문입니다.");
+	DUPLICATE_ORDER_REQUEST(HttpStatus.CONFLICT, "이미 처리 중인 주문입니다."),
+	INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "현재 상태에서 변경할 수 없습니다.");
 	
 	
 	private final HttpStatus status;

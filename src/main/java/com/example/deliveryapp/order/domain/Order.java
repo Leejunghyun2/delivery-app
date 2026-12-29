@@ -110,4 +110,11 @@ public class Order extends BaseTimeEntity{
 		this.status = OrderStatus.CANCELED;
 	}
 	
+	public void changeStatusByStore(OrderStatus next) {
+		if (next == OrderStatus.CANCELED || !status.canChangeTo(next)) {
+			throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
+		}
+		this.status = next;
+	}
+	
 }
