@@ -85,4 +85,30 @@ class OrderTest {
 				.isInstanceOf(BusinessException.class)
 				.hasFieldOrPropertyWithValue("errorCode", ErrorCode.MENU_SOLD_OUT);
 	}
+	@Test
+	@DisplayName("가게는 접수된 주문을 수락할 수 있다")
+	void acceptByStore() {
+		order.changeStatusByStore(OrderStatus.ACCEPTED);
+
+		assertThat(order.getStatus()).isEqualTo(OrderStatus.ACCEPTED);
+	}
+
+	@Test
+	@DisplayName("가게는 주문을 고객 취소로 바꿀 수 없다")
+	void storeCannotCancel() {
+		assertThatThrownBy(() -> order.changeStatusByStore(OrderStatus.CANCELED))
+				.isInstanceOf(BusinessException.class)
+				.hasFieldOrPropertyWithValue("errorCode", ErrorCode.INVALID_ORDER_STATUS);
+	}
+
+	@Test
+	@DisplayName("가게가 수락한 주문은 고객이 취소할 수 없다")
+	void cannotCancelAfterAccepted() {
+		order.changeStatusByStore(OrderStatus.ACCEPTED);
+
+		assertThatThrownBy(() -> order.cancel())
+				.isInstanceOf(BusinessException.class)
+				.hasFieldOrPropertyWithValue("errorCode", ErrorCode.ORDER_CANNOT_CANCEL);
+	}
+	
 }
